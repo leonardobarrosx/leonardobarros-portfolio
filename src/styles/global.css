@@ -793,10 +793,20 @@ html[data-scheme="dark"] .poster--paper .poster__deco, html:not([data-scheme="li
 html[data-scheme="dark"] .about__photo::before, html:not([data-scheme="light"]) .about__photo::before { mix-blend-mode: screen; }
 
 /* ---------- the sun's own layer: it leaves the hero and becomes a ball that follows the pointer ---------- */
-.sun-layer { position: fixed; top: 0; left: 0; z-index: 70; pointer-events: none; display: none; transition: opacity 0.15s; }
+.sun-layer { position: fixed; top: 0; left: 0; z-index: 70; pointer-events: none; display: none; }
 .sun-layer.is-on { display: block; mix-blend-mode: multiply; }
 .sun-layer.is-on.is-dark { mix-blend-mode: normal; }
-.sun-ball { position: fixed; top: 0; left: 0; z-index: 89; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); pointer-events: none; opacity: 0; will-change: transform, width, height; transform-origin: 50% 50%; }
+.sun-ball { position: fixed; top: 0; left: 0; z-index: 89; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); pointer-events: none; opacity: 0; will-change: transform; transform-origin: 50% 50%; }
 html.has-sunball .cursor__dot { opacity: 0 !important; }
+/* the pour: a control the ball goes into fills from that point (SunCursor adds the layer) */
+.is-sunfill { position: relative; isolation: isolate; }
+.sun-fill, .service > .sun-fill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; transition: none; }
+.service > .sun-fill { z-index: 0; }
+.sun-fill > i { position: absolute; border-radius: 50%; background: var(--accent); transform: scale(0); will-change: transform; }
+/* while it pours, the control's own hover fill stands aside */
+html.has-sunball .service.is-sunfill::before { transform: scaleY(0); }
+html.has-sunball .btn.is-sunfill::before { transform: translateY(101%); }
+html.has-sunball .hero__action--primary.is-sunfill:hover, html.has-sunball .editorial-work__toggle.is-sunfill:hover { background: var(--ink); }
+html.has-sunball .contact__cv a.is-sunfill:hover, html.has-sunball .salute button.is-sunfill:hover, html.has-sunball .orgs__card-x.is-sunfill:hover { background: transparent; }
 @media (hover: none) { .sun-ball { display: none; } }
-@media print { .sun-layer, .sun-ball { display: none !important; } }
+@media print { .sun-layer, .sun-ball, .sun-fill { display: none !important; } }

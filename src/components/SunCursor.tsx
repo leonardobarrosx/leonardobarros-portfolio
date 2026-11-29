@@ -4,67 +4,67 @@ import { gsap } from "../lib/gsap";
 import { usePrefs } from "../state/prefs";
 
 /*
- * The hero's sun, drawn on one fixed canvas over the page so it can leave the hero.
+ * The hero's sun, drawn on one fixed canvas over the page so its liquid can leave the hero.
  *
- * At the top of the page it is the disc it always was, reaching for the pointer with a droplet and
- * rippling where it is clicked. Scrolling down makes it shiver, then melt and shrink into a small
- * ball that follows the pointer (a DOM element from then on, so it costs nothing to keep around).
- * Over a control that fills with the accent on hover, the ball leaves the pointer and pours itself
- * into that control, and comes back out when the pointer leaves. Scrolling back up reverses it all.
- * On touch screens the sun only shivers and melts away as the page scrolls.
+ * Three moments, all driven by how far the hero has been scrolled (scroll back up and they unwind):
+ *  1. At rest the disc leans towards a pointer that comes close: a soft bulge that reaches for it,
+ *     and a faint sheen under the pointer when it is over the disc. A click sends a ripple through it.
+ *  2. Scrolling makes it shiver, harder the faster the page moves.
+ *  3. Then it melts: a drop swells out of the side that faces the pointer, runs to the pointer on a
+ *     thinning thread while the disc drains away, and becomes the ball that follows the pointer.
+ *     With no mouse (touch screens) the drop just falls and is gone.
+ * The ball is a DOM element. Over a control that fills with the accent on hover it is absorbed, and
+ * the control fills from the point where it went in, like ink; leaving drains the fill back towards
+ * the pointer and the ball comes back out.
  */
 
 const VERT = `attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
 
+// Everything is in CSS pixels.
 const FRAG = `precision highp float;
-uniform vec2 res; uniform float dpr;
-uniform vec2 c; uniform float W;          // disc centre (CSS px) and box size: the disc's radius is 0.47 W
-uniform vec2 m; uniform float s;          // pointer, in box units from the centre, and how close it is (0..1)
-uniform float time; uniform float J; uniform float M; uniform float glow;
-uniform vec3 trail;                       // xy: a lagging blob in box units, z: its radius
+uniform vec2 res; uniform float dpr; uniform float time;
+uniform vec4 body;     // xy: centre, z: radius now, w: the sun's full radius
+uniform vec4 drop;     // xy: centre, z: radius, w: radius of the thread back to the body
+uniform vec4 tip;      // xy: centre, z: radius, w: how softly it joins the disc
+uniform vec2 tail;     // where the drop was a moment ago: it stretches into a tear while it moves
+uniform vec2 wob;      // x: shiver, y: melting lobes (both in px)
+uniform vec3 sheen;    // xy: pointer, z: strength
+uniform float shade; uniform float glow;
 uniform vec3 color; uniform vec3 deep;
-uniform vec4 hits[4];                     // ripples: xy offset from the centre, z amplitude, w age
-float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+uniform vec4 hits[4];  // ripples: xy offset from the centre, z amplitude, w age (s)
+float smin(float a, float b, float k) { k = max(k, 0.001); float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+float taper(vec2 p, vec2 a, vec2 b, float ra, float rb) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0); return length(pa - ba * h) - mix(ra, rb, h); }
+float segment(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0); return length(pa - ba * h); }
 void main() {
-  vec2 css = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / dpr;
-  vec2 p = (css - c) / W;
-  vec2 d = p - m; float dist = length(d);
-  vec2 dir = dist > 0.0001 ? d / dist : vec2(0.0);
-  float near = exp(-dist * 4.0) * s;
-  float w = sin(dist * 24.0 - time * 4.5) * near;
-  vec2 q_off = vec2(0.0); float rings = 0.0;
+  vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / dpr;
+  float R = max(body.w, 1.0);
+  vec2 pb = p - body.xy; float rb = length(pb); float ang = atan(pb.y, pb.x);
+  float edge = wob.x * (0.5 * sin(ang * 7.0 + time * 29.0) + 0.32 * sin(ang * 12.0 - time * 43.0) + 0.18 * sin(ang * 3.0 + time * 19.0))
+             + wob.y * (0.6 * sin(ang * 3.0 + time * 2.6) + 0.4 * sin(ang * 2.0 - time * 1.9));
+  float ripple = 0.0, crest = 0.0;
   for (int i = 0; i < 4; i++) {
     float amp = hits[i].z;
     if (amp <= 0.001) continue;
-    vec2 hd = p - hits[i].xy; float hdist = length(hd);
     float age = hits[i].w;
-    float front = hdist - age * 0.5;
-    float wave = sin(front * 44.0) * exp(-front * front * 24.0);
-    float ring = wave * exp(-age * 1.3) * exp(-hdist * 0.7) * amp;
-    float core = exp(-hdist * hdist * (260.0 - 90.0 * amp)) * exp(-age * 2.6) * amp;
-    vec2 hdir = hdist > 0.0001 ? hd / hdist : vec2(0.0);
-    q_off += hdir * ring * 0.1;
-    rings += ring * 0.75 + core;
+    float front = (length(pb - hits[i].xy) - age * R * 0.9) / R;
+    float wave = sin(front * 38.0) * exp(-front * front * 28.0) * exp(-age * 1.4) * amp;
+    ripple += wave; crest += max(wave, 0.0);
   }
-  vec2 q = p + dir * w * 0.07 + q_off;
-  float r = length(q);
-  float ang = atan(q.y, q.x);
-  // the shiver: fast, uneven ripples running round the edge
-  float shiver = J * (0.045 * sin(ang * 9.0 + time * 31.0) + 0.03 * sin(ang * 5.0 - time * 23.0) + 0.025 * sin(ang * 14.0 + time * 47.0));
-  // the melt: slow lobes while it changes shape
-  float melt = M * (1.0 - M) * 4.0 * (0.06 * sin(ang * 3.0 + time * 3.2) + 0.04 * sin(ang * 2.0 - time * 2.3));
-  float sd = r - 0.47 - shiver - melt;
-  // a droplet reaching out towards the pointer
-  float ml = length(m);
-  vec2 tip = ml > 0.0001 ? m / ml * min(ml, 0.64) : vec2(0.0);
-  sd = smin(sd, length(p - tip) - 0.13 * s + (1.0 - smoothstep(0.0, 0.04, s)) * 10.0, 0.22 * s + 0.0001);
-  // what is left behind while it travels
-  sd = smin(sd, length(p - trail.xy) - trail.z + step(trail.z, 0.0001) * 10.0, 0.22);
-  float aa = 1.0 / (W * dpr);
-  float a = 1.0 - smoothstep(-aa, aa, sd);
-  vec3 col = mix(color, deep, smoothstep(0.24, 0.47, r) * 0.5 * (1.0 - M));
-  col += 0.07 * sin(dist * 90.0 - time * 3.5) * near + 0.08 * near + 0.42 * rings;
-  float g = glow * 0.42 * exp(-max(sd, 0.0) * W / 42.0) * (1.0 - a);
+  float sd = body.z > 0.5 ? rb - body.z - edge - ripple * R * 0.022 : 1e4;
+  if (tip.z > 0.05) sd = smin(sd, length(p - tip.xy) - tip.z, tip.w);
+  if (drop.z > 0.05 || drop.w > 0.05) {
+    float dd = length(p - drop.xy) - drop.z;
+    if (drop.z > 0.5 && length(tail - drop.xy) > 0.5) dd = smin(dd, taper(p, drop.xy, tail, drop.z * 0.7, drop.z * 0.12), drop.z * 0.6);
+    if (drop.w > 0.05) dd = smin(dd, segment(p, body.xy, drop.xy) - drop.w, drop.w * 2.5 + 3.0);
+    sd = smin(sd, dd, max(drop.w * 3.0, drop.z * 0.9) + 2.0);
+  }
+  float a = clamp(0.5 - sd * dpr, 0.0, 1.0);
+  float S = max(body.z, drop.z * 2.5) + 1.0;
+  vec3 col = mix(color, deep, smoothstep(-0.55 * S, 0.0, sd) * shade);
+  vec2 sp = p - sheen.xy;
+  col += 0.08 * sheen.z * exp(-dot(sp, sp) / (R * R * 0.1));
+  col += 0.22 * crest;
+  float g = glow * 0.42 * exp(-max(sd, 0.0) / (0.14 * S + 8.0)) * (1.0 - a);
   gl_FragColor = vec4(col * a + color * g, a + g);
 }`;
 
@@ -73,8 +73,11 @@ const FILL = ".hero__action--primary, .editorial-work__toggle, .service, .btn, .
 const BALL = 18;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+/** Smoothstep; with a > b it runs downhill. */
 const smooth = (a: number, b: number, v: number) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Frame-rate independent easing towards a target: `rate` is what is left of the gap after one second. */
+const ease = (rate: number, dt: number) => 1 - Math.pow(rate, dt);
 function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.replace("#", ""), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
@@ -84,6 +87,8 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
   gl.shaderSource(sh, src); gl.compileShader(sh);
   return sh;
 }
+
+type Fill = { span: HTMLSpanElement; dot: HTMLElement; tw: ReturnType<typeof gsap.to> | null };
 
 export function SunCursor({ area, sun }: { area: RefObject<HTMLElement | null>; sun: RefObject<HTMLDivElement | null> }) {
   const { motionOn } = usePrefs();
@@ -96,11 +101,12 @@ export function SunCursor({ area, sun }: { area: RefObject<HTMLElement | null>; 
     const cv = document.createElement("canvas");
     cv.className = "sun-layer";
     cv.setAttribute("aria-hidden", "true");
-    const gl = cv.getContext("webgl", { antialias: true, premultipliedAlpha: true, alpha: true });
+    const gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: true, alpha: true });
     if (!gl) return;
     document.body.appendChild(cv);
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const root = document.documentElement;
+    const cursorEl = document.querySelector(".cursor");
     host.classList.add("is-gl");
     cv.classList.add("is-on");
 
@@ -113,27 +119,27 @@ export function SunCursor({ area, sun }: { area: RefObject<HTMLElement | null>; 
     const aLoc = gl.getAttribLocation(prog, "a");
     gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const u = { res: U("res"), dpr: U("dpr"), c: U("c"), W: U("W"), m: U("m"), s: U("s"), time: U("time"), J: U("J"), M: U("M"), glow: U("glow"), trail: U("trail"), color: U("color"), deep: U("deep"), hits: U("hits") };
+    const u = { res: U("res"), dpr: U("dpr"), time: U("time"), body: U("body"), drop: U("drop"), tip: U("tip"), tail: U("tail"), wob: U("wob"), sheen: U("sheen"), shade: U("shade"), glow: U("glow"), color: U("color"), deep: U("deep"), hits: U("hits") };
     gl.clearColor(0, 0, 0, 0);
     gl.enable(gl.SCISSOR_TEST);
 
     // ---- colours follow the theme and the light/dark scheme
-    let color: number[] = [0, 0, 0], deep: number[] = [0, 0, 0], glow = 0;
+    let glow = 0;
     const readTheme = () => {
       const css = getComputedStyle(root);
-      color = hexToRgb(css.getPropertyValue("--accent").trim() || "#e3301c");
-      deep = hexToRgb(css.getPropertyValue("--accent-deep").trim() || "#b8230f");
       const dark = root.dataset.scheme === "dark" || (root.dataset.scheme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
       glow = dark ? 1 : 0;
       cv.classList.toggle("is-dark", dark);
-      gl.uniform3fv(u.color, color); gl.uniform3fv(u.deep, deep); gl.uniform1f(u.glow, glow);
+      gl.uniform3fv(u.color, hexToRgb(css.getPropertyValue("--accent").trim() || "#e3301c"));
+      gl.uniform3fv(u.deep, hexToRgb(css.getPropertyValue("--accent-deep").trim() || "#b8230f"));
+      gl.uniform1f(u.glow, glow);
     };
     readTheme();
 
     // ---- canvas size
     let dpr = 1;
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
       cv.style.width = `${innerWidth}px`; cv.style.height = `${innerHeight}px`;
       gl.viewport(0, 0, cv.width, cv.height);
@@ -144,110 +150,156 @@ export function SunCursor({ area, sun }: { area: RefObject<HTMLElement | null>; 
     // ---- state
     const t0 = performance.now();
     let raf = 0, last = t0;
-    const mouse = { x: innerWidth * 0.75, y: innerHeight * 0.5, seen: false };
-    const pos = { x: mouse.x, y: mouse.y, vx: 0, vy: 0 };      // the ball, trailing the pointer
-    const trailPt = { x: 0, y: 0, init: false };
-    let pull = 0;
-    let wasBall = false;
-    const lastBox = { x: 0, y: 0, w: 0 };
+    const mouse = { x: 0, y: 0, seen: false };
+    const pos = { x: NaN, y: NaN, vx: 0, vy: 0 };        // where the drop / ball is: it trails the pointer
+    const tipPt = { x: NaN, y: NaN };
+    const tailPt = { x: NaN, y: NaN };
+    let reach = 0, sheenAmt = 0, seenAmt = 0;
+    let lastY = window.scrollY, vel = 0;
+    let bs = 1, bv = 0;                                  // the ball's scale, on a spring
+    let isBall = false;
     const hits = new Float32Array(16);
-    // the pour: the ball's shape while it fills a control (null when it is just a ball)
-    let pour: { x: number; y: number; w: number; h: number; r: number; o: number } | null = null;
-    let pourTween: ReturnType<typeof gsap.timeline> | null = null;
+    const fills = new Map<Element, Fill>();
     let pourEl: Element | null = null;
 
-    const progress = () => {
-      const h = hero.offsetHeight || innerHeight;
-      return clamp01(window.scrollY / (h * 0.62));
-    };
+    const progress = () => clamp01(window.scrollY / ((hero.offsetHeight || innerHeight) * 0.62));
 
     const draw = () => {
       raf = 0;
       const now = performance.now();
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const dt = Math.min((now - last) / 1000, 1 / 20);
       last = now;
       const time = (now - t0) / 1000;
       const P = progress();
-      const J = smooth(0.0, 0.28, P) * (1 - smooth(0.62, 0.95, P));
-      const M = smooth(0.22, 1, P);
+      const e = smooth(0.26, 1, P);                       // how far the melt has gone
       let busy = false;
 
-      // the ball chases the pointer like something heavy and wet
-      const k = 1 - Math.pow(0.0008, dt);
-      const nx = lerp(pos.x, mouse.x, k), ny = lerp(pos.y, mouse.y, k);
-      pos.vx = (nx - pos.x) / Math.max(dt, 0.001); pos.vy = (ny - pos.y) / Math.max(dt, 0.001);
-      pos.x = nx; pos.y = ny;
-      if (Math.hypot(mouse.x - pos.x, mouse.y - pos.y) > 0.3) busy = true;
+      // scroll speed, smoothed: the faster the page moves, the harder the sun shivers
+      const y = window.scrollY;
+      vel = lerp(vel, (y - lastY) / Math.max(dt, 0.001), ease(0.0005, dt));
+      lastY = y;
+      if (Math.abs(vel) > 4) busy = true;
 
-      // where the sun sits in the hero (its box carries the intro scale and the parallax)
+      // the sun's box carries the intro scale, the pointer parallax and the scroll drift
       const r = host.getBoundingClientRect();
-      const ox = r.left + r.width / 2, oy = r.top + r.height / 2, W0 = r.width;
-      if (ox !== lastBox.x || oy !== lastBox.y || W0 !== lastBox.w) { busy = true; lastBox.x = ox; lastBox.y = oy; lastBox.w = W0; }
-      const target = fine ? { x: pos.x, y: pos.y } : { x: ox, y: oy + W0 * 0.35 };
-      const e = M * M * (3 - 2 * M);
-      // jitter the whole disc too, not only its edge
-      const jx = (Math.random() - 0.5) * 2 * J * W0 * 0.025, jy = (Math.random() - 0.5) * 2 * J * W0 * 0.025;
-      const cx = lerp(ox, target.x, e) + jx, cy = lerp(oy, target.y, e) + jy;
-      const Wend = fine ? BALL / 0.94 : 0;
-      const W = Math.max(lerp(W0, Wend, e), 0.0001);
+      const R0 = r.width * 0.47;
+      const bx0 = r.left + r.width / 2, by0 = r.top + r.height / 2;
 
-      // the trail lags behind the moving centre and melts away as the ball forms
-      if (!trailPt.init) { trailPt.x = cx; trailPt.y = cy; trailPt.init = true; }
-      trailPt.x = lerp(trailPt.x, cx, 1 - Math.pow(0.02, dt)); trailPt.y = lerp(trailPt.y, cy, 1 - Math.pow(0.02, dt));
-      const trailR = M > 0 && M < 1 ? 0.3 * Math.sin(Math.PI * M) : 0;
-      if (trailR > 0) busy = true;
+      const shiver = (0.04 * smooth(0.02, 0.22, P) + 0.065 * smooth(120, 2200, Math.abs(vel))) * (1 - smooth(0.5, 0.88, e));
+      const Rb = R0 * (1 - smooth(0.1, 0.92, e));
+      const sway = R0 * shiver * 0.3;
+      const bx = bx0 + sway * (Math.sin(time * 41) + Math.sin(time * 67 + 1.3)) * 0.5;
+      const by = by0 + sway * (Math.sin(time * 53 + 0.7) + Math.sin(time * 31 + 2.1)) * 0.5;
+      if (shiver > 0.0005) busy = true;
 
-      // the droplet: strong while the pointer is near the disc at the top of the page
-      const mx = (mouse.x - cx) / W, my = (mouse.y - cy) / W;
-      const pullTo = fine && mouse.seen && P < 0.05 && Math.hypot(mx, my) < 1.5 ? 1 : 0;
-      pull += (pullTo - pull) * (1 - Math.pow(0.004, dt));
-      if (Math.abs(pullTo - pull) > 0.003) busy = true;
+      // where the liquid goes: the pointer, or straight down when there is no pointer to go to
+      const seen = fine && mouse.seen;
+      const gx = seen ? mouse.x : bx0, gy = seen ? mouse.y : by0 + R0 * 2.4;
+      if (Number.isNaN(pos.x)) { pos.x = gx; pos.y = gy; }
+      const k = ease(P >= 1 ? 1e-9 : 2e-4, dt);
+      const nx = lerp(pos.x, gx, k), ny = lerp(pos.y, gy, k);
+      pos.vx = lerp(pos.vx, (nx - pos.x) / Math.max(dt, 0.001), ease(1e-4, dt));
+      pos.vy = lerp(pos.vy, (ny - pos.y) / Math.max(dt, 0.001), ease(1e-4, dt));
+      pos.x = nx; pos.y = ny;
+      if (Math.hypot(gx - pos.x, gy - pos.y) > 0.2 || Math.hypot(pos.vx, pos.vy) > 2) busy = true;
+      seenAmt = lerp(seenAmt, seen ? 1 : 0, ease(0.002, dt));
+      if (Math.abs(seenAmt - (seen ? 1 : 0)) > 0.002) busy = true;
+
+      // the drop: swells out of the rim facing its target, runs there on a thread that thins and snaps
+      const dx = pos.x - bx, dy = pos.y - by, dist = Math.max(Math.hypot(dx, dy), 0.001);
+      const ux = dx / dist, uy = dy / dist;
+      const along = lerp(Math.min(Rb * 0.72 + R0 * 0.06, dist), dist, smooth(0.04, 0.86, e));
+      const dropX = bx + ux * along, dropY = by + uy * along;
+      const dropR = lerp(R0 * 0.2, (BALL / 2) * seenAmt, smooth(0.3, 1, e)) * smooth(0, 0.12, e);
+      // the thread thins as it stretches and snaps well before it would cross the page
+      const stretch = along - Rb;
+      const neck = R0 * 0.09 * smooth(0.02, 0.16, e) * (1 - smooth(0.5, 0.78, e)) * (1 - smooth(R0 * 0.5, R0 * 1.5, stretch));
+      if (Number.isNaN(tailPt.x)) { tailPt.x = dropX; tailPt.y = dropY; }
+      tailPt.x = lerp(tailPt.x, dropX, ease(2e-5, dt)); tailPt.y = lerp(tailPt.y, dropY, ease(2e-5, dt));
+      // a short tear, never a streak
+      const tlx = tailPt.x - dropX, tly = tailPt.y - dropY, tlen = Math.hypot(tlx, tly), tmax = dropR * 4;
+      if (tlen > tmax) { tailPt.x = dropX + (tlx / tlen) * tmax; tailPt.y = dropY + (tly / tlen) * tmax; }
+      if (tlen > 0.3 && dropR > 0.3) busy = true;
+
+      // at rest: the rim reaches for a pointer that comes close, and a sheen follows it over the disc
+      let L = Infinity;
+      if (seen) L = Math.hypot(mouse.x - bx, mouse.y - by);
+      const atRest = 1 - smooth(0, 0.12, P);
+      const reachTo = seen ? smooth(R0 * 2.1, R0 * 1.08, L) * smooth(R0 * 0.7, R0 * 1.0, L) * atRest : 0;
+      reach = lerp(reach, reachTo, ease(0.004, dt));
+      if (Math.abs(reach - reachTo) > 0.002) busy = true;
+      const tl = Math.min(L, R0 * (1 + 0.22 * reach)), tdx = seen ? (mouse.x - bx) / (L || 1) : 0, tdy = seen ? (mouse.y - by) / (L || 1) : 0;
+      const tx = bx + tdx * tl, ty = by + tdy * tl;
+      if (Number.isNaN(tipPt.x)) { tipPt.x = tx; tipPt.y = ty; }
+      tipPt.x = lerp(tipPt.x, tx, ease(0.002, dt)); tipPt.y = lerp(tipPt.y, ty, ease(0.002, dt));
+      if (reach > 0.002 && Math.hypot(tx - tipPt.x, ty - tipPt.y) > 0.2) busy = true;
+      const tipR = R0 * 0.17 * reach;
+      const sheenTo = seen && L < R0 ? atRest : 0;
+      sheenAmt = lerp(sheenAmt, sheenTo, ease(0.01, dt));
+      if (Math.abs(sheenAmt - sheenTo) > 0.002) busy = true;
 
       for (let i = 0; i < 4; i++) {
         if (hits[i * 4 + 2] <= 0.001) continue;
         hits[i * 4 + 3] += dt;
-        hits[i * 4 + 2] *= 1 - dt * 1.35;
-        if (hits[i * 4 + 2] <= 0.001 || hits[i * 4 + 3] > 3) hits[i * 4 + 2] = 0; else busy = true;
+        if (hits[i * 4 + 3] > 2.6) hits[i * 4 + 2] = 0; else busy = true;
       }
 
-      const isBall = fine && P >= 1;
-      const visible = !isBall && W > 0.5;
-      cv.style.opacity = visible ? "1" : "0";
+      // ---- the canvas: everything until the drop has become the ball
+      const nowBall = fine && P >= 1;
+      const visible = !nowBall && (Rb > 0.3 || dropR > 0.3 || neck > 0.3);
       if (visible) {
+        // only shade the box the shape can reach
+        const pad = (glow ? 0.14 * Math.max(Rb, dropR * 2.5) * 5 + 50 : 0) + 6;
+        const rbx = Rb * (1.2 + shiver);
+        let x0 = bx - rbx, x1 = bx + rbx, y0 = by - rbx, y1 = by + rbx;
+        if (dropR > 0.05 || neck > 0.05) {
+          const dr = dropR * 1.6 + neck * 3 + 6;
+          x0 = Math.min(x0, dropX - dr, tailPt.x - dr); x1 = Math.max(x1, dropX + dr, tailPt.x + dr); y0 = Math.min(y0, dropY - dr, tailPt.y - dr); y1 = Math.max(y1, dropY + dr, tailPt.y + dr);
+        }
+        if (tipR > 0.05) {
+          const tr = tipR * 3;
+          x0 = Math.min(x0, tipPt.x - tr); x1 = Math.max(x1, tipPt.x + tr); y0 = Math.min(y0, tipPt.y - tr); y1 = Math.max(y1, tipPt.y + tr);
+        }
+        x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(innerWidth, x1 + pad); y1 = Math.min(innerHeight, y1 + pad);
         gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
-        // only shade the box the shape can reach (disc + droplet + trail + glow)
-        const reach = W * 0.75 + 70;
-        const x0 = Math.min(cx, trailPt.x) - reach, x1 = Math.max(cx, trailPt.x) + reach;
-        const y0 = Math.min(cy, trailPt.y) - reach, y1 = Math.max(cy, trailPt.y) + reach;
-        gl.scissor(Math.floor(x0 * dpr), Math.floor((innerHeight - y1) * dpr), Math.ceil((x1 - x0) * dpr), Math.ceil((y1 - y0) * dpr));
-        gl.uniform2f(u.c, cx, cy); gl.uniform1f(u.W, W);
-        gl.uniform2f(u.m, mx, my); gl.uniform1f(u.s, pull);
-        gl.uniform1f(u.time, time); gl.uniform1f(u.J, J); gl.uniform1f(u.M, M);
-        gl.uniform3f(u.trail, (trailPt.x - cx) / W, (trailPt.y - cy) / W, trailR);
-        gl.uniform4fv(u.hits, hits);
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
-        if (J > 0.001 || (M > 0 && M < 1)) busy = true;   // the shiver and the melt are alive
+        if (x1 > x0 && y1 > y0) {
+          gl.scissor(Math.floor(x0 * dpr), Math.floor((innerHeight - y1) * dpr), Math.ceil((x1 - x0) * dpr) + 1, Math.ceil((y1 - y0) * dpr) + 1);
+          gl.uniform1f(u.time, time);
+          gl.uniform4f(u.body, bx, by, Rb, R0);
+          gl.uniform4f(u.drop, dropX, dropY, dropR, neck);
+          gl.uniform4f(u.tip, tipPt.x, tipPt.y, tipR, R0 * 0.45 * reach);
+          gl.uniform2f(u.tail, tailPt.x, tailPt.y);
+          gl.uniform2f(u.wob, Rb * shiver, Rb * 0.06 * Math.sin(Math.PI * e));
+          gl.uniform3f(u.sheen, mouse.x, mouse.y, sheenAmt);
+          gl.uniform1f(u.shade, 0.42 * Math.sqrt(Rb / Math.max(R0, 1)));
+          gl.uniform4fv(u.hits, hits);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+        if (e > 0 && e < 1) busy = true;                 // the melting lobes are alive
+        cv.dataset.cleared = "0";
       } else if (cv.dataset.cleared !== "1") {
         gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
+        cv.dataset.cleared = "1";
       }
-      cv.dataset.cleared = visible ? "0" : "1";
 
-      // the ball, or the ball pouring into a control
-      if (isBall !== wasBall) { root.classList.toggle("has-sunball", isBall); wasBall = isBall; if (!isBall) endPour(true); }
+      // ---- the ball
+      if (nowBall !== isBall) {
+        isBall = nowBall;
+        root.classList.toggle("has-sunball", isBall);
+        if (isBall) { bs = 1; bv = 0; } else drainAll();
+      }
       if (isBall && mouse.seen) {
-        if (pour) {
-          el.style.opacity = String(pour.o);
-          el.style.width = `${pour.w}px`; el.style.height = `${pour.h}px`; el.style.borderRadius = `${pour.r}px`;
-          el.style.transform = `translate3d(${pour.x}px, ${pour.y}px, 0)`;
-          busy = true;
-        } else {
-          const speed = Math.hypot(pos.vx, pos.vy);
-          const st = Math.min(speed / 1400, 0.55);
-          const ang = Math.atan2(pos.vy, pos.vx);
-          el.style.opacity = "1";
-          el.style.width = `${BALL}px`; el.style.height = `${BALL}px`; el.style.borderRadius = "50%";
-          el.style.transform = `translate3d(${pos.x - BALL / 2}px, ${pos.y - BALL / 2}px, 0) rotate(${ang}rad) scale(${1 + st}, ${1 - st * 0.5})`;
-        }
+        // absorbed into a control, or sized for what the pointer is over (smaller over text, gone over a "view" ring)
+        const c = cursorEl?.classList;
+        const want = pourEl ? 0 : c?.contains("is-view") || c?.contains("is-close") ? 0 : c?.contains("is-text") ? 0.4 : 1;
+        bv += ((want - bs) * 420 - bv * 26) * dt;
+        bs += bv * dt;
+        if (Math.abs(want - bs) > 0.002 || Math.abs(bv) > 0.01) busy = true;
+        const speed = Math.hypot(pos.vx, pos.vy);
+        const st = Math.min(speed / 2600, 0.4);
+        const s = Math.max(bs, 0);
+        el.style.opacity = s > 0.01 ? "1" : "0";
+        el.style.transform = `translate3d(${pos.x - BALL / 2}px, ${pos.y - BALL / 2}px, 0) rotate(${Math.atan2(pos.vy, pos.vx)}rad) scale(${s * (1 + st)}, ${s * (1 - st * 0.45)})`;
       } else {
         el.style.opacity = "0";
       }
@@ -256,58 +308,89 @@ export function SunCursor({ area, sun }: { area: RefObject<HTMLElement | null>; 
     };
     function kick() { if (!raf) raf = requestAnimationFrame(draw); }
 
-    // ---- the pour
-    function startPour(target: Element) {
-      if (pourEl === target) return;
-      pourTween?.kill();
+    // ---- the pour: the control fills from where the ball went in, and drains back out where it left
+    function place(dot: HTMLElement, rect: DOMRect, x: number, y: number) {
+      const fx = x - rect.left, fy = y - rect.top;
+      const rr = Math.hypot(Math.max(fx, rect.width - fx), Math.max(fy, rect.height - fy)) + 2;
+      dot.style.left = `${fx - rr}px`; dot.style.top = `${fy - rr}px`;
+      dot.style.width = dot.style.height = `${rr * 2}px`;
+    }
+    function pourIn(target: Element, x: number, y: number) {
       pourEl = target;
+      let f = fills.get(target);
       const rect = target.getBoundingClientRect();
-      const cs = getComputedStyle(target);
-      const radius = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2);
-      pour = pour ?? { x: pos.x - BALL / 2, y: pos.y - BALL / 2, w: BALL, h: BALL, r: BALL / 2, o: 1 };
-      pour.o = 1;
-      pourTween = gsap.timeline({ onUpdate: kick })
-        .to(pour, { x: rect.left, y: rect.top, w: rect.width, h: rect.height, r: radius, duration: 0.34, ease: "power3.out" })
-        .to(pour, { o: 0, duration: 0.24, ease: "power1.out" }, 0.16);
+      if (!f) {
+        const span = document.createElement("span");
+        span.className = "sun-fill";
+        span.setAttribute("aria-hidden", "true");
+        const dot = document.createElement("i");
+        span.appendChild(dot);
+        target.insertBefore(span, target.firstChild);
+        target.classList.add("is-sunfill");
+        gsap.set(dot, { scale: 0 });
+        place(dot, rect, x, y);
+        f = { span, dot, tw: null };
+        fills.set(target, f);
+      } else if (Number(gsap.getProperty(f.dot, "scale")) < 0.05) {
+        place(f.dot, rect, x, y);
+      }
+      f.tw?.kill();
+      f.tw = gsap.to(f.dot, { scale: 1, duration: 0.62, ease: "power3.out" });
       kick();
     }
-    function endPour(instant = false) {
-      if (!pour) return;
-      pourTween?.kill();
-      pourEl = null;
-      if (instant) { pour = null; return; }
-      const p = pour;
-      p.o = 1;
-      pourTween = gsap.timeline({ onUpdate: kick, onComplete: () => { pour = null; kick(); } })
-        .to(p, { x: () => pos.x - BALL / 2, y: () => pos.y - BALL / 2, w: BALL, h: BALL, r: BALL / 2, duration: 0.32, ease: "power3.inOut" });
+    function pourOut(target: Element, x: number, y: number, fast = false) {
+      if (pourEl === target) pourEl = null;
+      const f = fills.get(target);
+      if (!f) return;
+      // a full fill can drain towards wherever the pointer left; a partial one shrinks back where it started
+      if (Number(gsap.getProperty(f.dot, "scale")) > 0.98) place(f.dot, target.getBoundingClientRect(), x, y);
+      f.tw?.kill();
+      f.tw = gsap.to(f.dot, {
+        scale: 0, duration: fast ? 0.2 : 0.42, ease: "power2.inOut",
+        onComplete: () => { f.span.remove(); target.classList.remove("is-sunfill"); fills.delete(target); },
+      });
       kick();
+    }
+    function drainAll() { fills.forEach((_, t) => pourOut(t, mouse.x, mouse.y, true)); }
+    const fillAt = (t: Element | null) => {
+      const c = t?.closest?.(FILL) ?? null;
+      return c && !c.classList.contains("is-active") ? c : null;
+    };
+    function retarget(t: Element | null, x: number, y: number) {
+      if (!isBall) return;
+      const next = fillAt(t);
+      if (next === pourEl) return;
+      if (pourEl) pourOut(pourEl, x, y);
+      if (next) pourIn(next, x, y);
     }
 
     // ---- input
     const onMove = (ev: PointerEvent) => {
       if (ev.pointerType !== "mouse" && !fine) return;
       mouse.x = ev.clientX; mouse.y = ev.clientY;
-      if (!mouse.seen) { mouse.seen = true; pos.x = mouse.x; pos.y = mouse.y; }
+      if (!mouse.seen) { mouse.seen = true; if (progress() >= 1) { pos.x = mouse.x; pos.y = mouse.y; } }
       kick();
     };
-    const onOver = (ev: PointerEvent) => {
-      if (!wasBall) return;
-      const t = (ev.target as Element | null)?.closest?.(FILL);
-      if (t) startPour(t); else if (pourEl) endPour();
+    const onOver = (ev: PointerEvent) => retarget(ev.target as Element | null, ev.clientX, ev.clientY);
+    const onLeaveDoc = () => { mouse.seen = false; if (pourEl) pourOut(pourEl, mouse.x, mouse.y); el.style.opacity = "0"; kick(); };
+    // scrolling moves things under a pointer that stands still: check what it is over now
+    let scrollCheck = 0;
+    const onScroll = () => {
+      kick();
+      if (!isBall || !mouse.seen || scrollCheck) return;
+      scrollCheck = requestAnimationFrame(() => { scrollCheck = 0; retarget(document.elementFromPoint(mouse.x, mouse.y), mouse.x, mouse.y); });
     };
-    const onLeaveDoc = () => { mouse.seen = false; el.style.opacity = "0"; };
-    const onScroll = () => { if (pourEl && !pourEl.matches(":hover")) endPour(); kick(); };
     const onShot = (ev: Event) => {
       const { x, y, power } = (ev as CustomEvent<{ x: number; y: number; power: number }>).detail;
       const r = host.getBoundingClientRect();
-      const W = r.width, nx = (x - (r.left + W / 2)) / W, ny = (y - (r.top + W / 2)) / W;
-      if (progress() > 0.05 || Math.abs(nx) > 1.1 || Math.abs(ny) > 1.1) return;
+      const R0 = r.width * 0.47, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (progress() > 0.08 || Math.hypot(x - cx, y - cy) > R0 * 1.6) return;
       let slot = 0, oldest = -1;
       for (let i = 0; i < 4; i++) {
         const score = hits[i * 4 + 2] <= 0.001 ? 1e6 : hits[i * 4 + 3];
         if (score > oldest) { oldest = score; slot = i; }
       }
-      hits.set([nx, ny, Math.min(0.55 + power * 0.35, 1.8), 0], slot * 4);
+      hits.set([x - cx, y - cy, Math.min(0.6 + power * 0.3, 1.4), 0], slot * 4);
       kick();
     };
     const onTheme = () => requestAnimationFrame(() => { readTheme(); kick(); });
@@ -330,7 +413,9 @@ export function SunCursor({ area, sun }: { area: RefObject<HTMLElement | null>; 
 
     return () => {
       cancelAnimationFrame(raf);
-      pourTween?.kill();
+      cancelAnimationFrame(scrollCheck);
+      fills.forEach((f, t) => { f.tw?.kill(); f.span.remove(); t.classList.remove("is-sunfill"); });
+      fills.clear();
       ro.disconnect();
       mo.disconnect();
       window.removeEventListener("pointermove", onMove);
@@ -343,21 +428,11 @@ export function SunCursor({ area, sun }: { area: RefObject<HTMLElement | null>; 
       scheme.removeEventListener("change", onTheme);
       root.classList.remove("has-sunball");
       host.classList.remove("is-gl");
-      cv.classList.remove("is-on");
       el.style.opacity = "0";
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       cv.remove();
     };
   }, [area, sun, motionOn]);
 
-  return (
-    <>
-      {createPortal(
-        <>
-          <div className="sun-ball" ref={ball} aria-hidden="true" />
-        </>,
-        document.body,
-      )}
-    </>
-  );
+  return createPortal(<div className="sun-ball" aria-hidden="true" ref={ball} />, document.body);
 }
