@@ -791,3 +791,12 @@ html[data-scheme="dark"] .about__figure .distort, html:not([data-scheme="light"]
 html[data-scheme="dark"] .grain, html:not([data-scheme="light"]) .grain { opacity: 0.4; }
 html[data-scheme="dark"] .poster--paper .poster__deco, html:not([data-scheme="light"]) .poster--paper .poster__deco { mix-blend-mode: screen; opacity: 0.55; }
 html[data-scheme="dark"] .about__photo::before, html:not([data-scheme="light"]) .about__photo::before { mix-blend-mode: screen; }
+
+/* ---------- the sun's own layer: it leaves the hero and becomes a ball that follows the pointer ---------- */
+.sun-layer { position: fixed; top: 0; left: 0; z-index: 70; pointer-events: none; display: none; transition: opacity 0.15s; }
+.sun-layer.is-on { display: block; mix-blend-mode: multiply; }
+.sun-layer.is-on.is-dark { mix-blend-mode: normal; }
+.sun-ball { position: fixed; top: 0; left: 0; z-index: 89; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); pointer-events: none; opacity: 0; will-change: transform, width, height; transform-origin: 50% 50%; }
+html.has-sunball .cursor__dot { opacity: 0 !important; }
+@media (hover: none) { .sun-ball { display: none; } }
+@media print { .sun-layer, .sun-ball { display: none !important; } }
