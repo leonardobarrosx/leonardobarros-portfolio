@@ -9,14 +9,16 @@ import { Landmarks } from "./Landmarks";
 import { useProximity } from "../hooks/useProximity";
 import { lazy, Suspense } from "react";
 
-// WebGL disc: pulled in after the first paint, it is decoration.
-const LiquidSun = lazy(() => import("./LiquidSun").then((m) => ({ default: m.LiquidSun })));
+// WebGL sun (and the ball it turns into): pulled in after the first paint, it is decoration.
+const SunCursor = lazy(() => import("./SunCursor").then((m) => ({ default: m.SunCursor })));
 
 export function Hero({ ready }: { ready: boolean }) {
   const { t, lang } = usePrefs();
   const action = actionLabels[lang];
   const cvHref = import.meta.env.BASE_URL + (lang === "pt" ? shared.cv.pt : shared.cv.en);
   const root = useRef<HTMLElement>(null);
+  // the sun's box lives here, not in the lazy chunk, so the intro always has it to animate
+  const sun = useRef<HTMLDivElement>(null);
   const [distort, setDistort] = useState(false);
   useProximity(root, ".hero__title .char", distort, 260, { split: true });
 
@@ -101,7 +103,8 @@ export function Hero({ ready }: { ready: boolean }) {
           <span className="line">{shared.first}</span>
           <span className="line">{shared.last}</span>
         </h1>
-        <Suspense fallback={<div className="hero__sun" aria-hidden="true" />}><LiquidSun area={root} /></Suspense>
+        <div className="hero__sun" ref={sun} aria-hidden="true" />
+        <Suspense fallback={null}><SunCursor area={root} sun={sun} /></Suspense>
         <div className="hero__role mono">
           <span className="scramble" aria-label={t.meta.role}>{t.meta.role}</span>
           <span className="hero__focus">{action.fullStack} · {shared.focus}</span>

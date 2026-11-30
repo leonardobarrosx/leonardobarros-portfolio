@@ -70,7 +70,8 @@ const worksBase: Record<WorkId, { id: string; title: string[]; jp: string; year:
   soluna: { id: "soluna", title: ["Soluna"], jp: "月と太陽", year: "2026 —", stack: "C# · .NET 10 · MonoGame", stackList: ["C#", ".NET 10", "MonoGame", "LiteNetLib", "Game design"], variant: "coffee", repo: "https://github.com/leonardobarrosx/soluna" },
 };
 // the three products with a landing page and an application lead, then the Java banking core
-const WORK_ORDER: WorkId[] = ["vesta", "argus", "meuchamado", "motor", "ninho", "soluna", "cutucanois", "vault", "codebarx", "itam", "metis"];
+const WORK_ORDER: WorkId[] = ["vesta", "argus", "meuchamado", "motor", "ninho", "soluna", "cutucanois", "vault", "codebarx", "itam"];
+// metis stays in the data but off the grid until it has real screens (Leo, 2026-11-29)
 
 const xpBase: Record<XpId, { id: XpId; years: string; site?: string; logo?: "aec" | "dental" | "polybalas" | "ipec" | "bemais" | "unicesumar" | "govpb" | "exercito" }> = {
   aec: { id: "aec", years: "2026 —", site: "https://www.aec.com.br", logo: "aec" },

@@ -13,7 +13,7 @@ export function Contact() {
   const root = useRef<HTMLElement>(null);
   const btn = useRef<HTMLAnchorElement>(null);
   const [copied, setCopied] = useState(false);
-  const title = useRef<HTMLHeadingElement>(null);
+  const title = useRef<HTMLParagraphElement>(null);
   useReveal(root);
   useProximity(title, ".char", true, 220);
 
@@ -43,10 +43,10 @@ export function Contact() {
       <div className="wrap">
         <Label n="07" text={t.labels.contact} jp="連絡" />
         <div className="grid">
-          <h2 className="contact__title display" ref={title}>
+          <p className="contact__title display" ref={title}>
             <span className="line">{t.contact.title[0]}</span>
             <span className="line">{t.contact.title[1]}</span>
-          </h2>
+          </p>
           <div className="contact__jp jp" data-reveal>{t.contact.jp}</div>
           <p className="contact__note" data-reveal>{t.contact.note}</p>
           <div className="contact__links" data-reveal>
