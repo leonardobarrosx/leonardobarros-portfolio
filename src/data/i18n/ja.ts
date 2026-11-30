@@ -8,7 +8,7 @@ export const ja: Strings = {
     location: "ジョアン・ペソア、ブラジル",
   },
   seo: { title: "Leonardo Barros — ソフトウェアエンジニア · フルスタック", description: "ブラジル、ジョアンペソアのフルスタック・ソフトウェアエンジニア。フロントエンドは React と TypeScript、バックエンドは Go、Python、Java。画面からその裏側のサービスまで。" },
-  nav: { work: "作品", about: "プロフィール", experience: "経歴", contact: "連絡", menu: "メニュー", close: "閉じる", motion: "アニメーション", on: "オン", off: "オフ", language: "言語", theme: "テーマ", skip: "本文へスキップ", cv: "CV", available: "求職中", appearance: "表示" },
+  nav: { work: "作品", about: "プロフィール", experience: "経歴", contact: "連絡", menu: "メニュー", close: "閉じる", motion: "アニメーション", on: "オン", off: "オフ", language: "言語", theme: "テーマ", skip: "本文へスキップ", cv: "CV", available: "求職中", appearance: "表示", settings: "設定" },
   themes: { violet: "紫", red: "赤", orange: "橙", amber: "琥珀", green: "緑", teal: "青緑", blue: "青", pink: "桃", ink: "墨", campanha: "野戦" },
   ask: { kicker: "ひとつだけ質問", question: "好きな色はどれですか？", hint: "メニューの丸からいつでも変更できます。", thanks: "いい選択です。ポートフォリオをどうぞ、ようこそ！", skip: "スキップ" },
   labels: { about: "プロフィール", services: "できること", work: "選りすぐりの作品", experience: "経歴", stack: "技術スタック", contact: "連絡", words: "声", certs: "資格", education: "学歴", orgs: "これまでの所属", toolbox: "ツールボックスのすべて" },

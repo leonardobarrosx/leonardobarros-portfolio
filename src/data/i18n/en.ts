@@ -8,7 +8,7 @@ export const en: Strings = {
     location: "João Pessoa, Brazil",
   },
   seo: { title: "Leonardo Barros — Software Engineer · Full Stack", description: "Full-stack software engineer in João Pessoa, Brazil. React and TypeScript on the front end; Go, Python and Java on the back end. From the interface to the service behind it." },
-  nav: { work: "Work", about: "About", experience: "Experience", contact: "Contact", menu: "Menu", close: "Close", motion: "Motion", on: "on", off: "off", language: "Language", theme: "Theme", skip: "Skip to content", cv: "CV", available: "Open to work", appearance: "Appearance" },
+  nav: { work: "Work", about: "About", experience: "Experience", contact: "Contact", menu: "Menu", close: "Close", motion: "Motion", on: "on", off: "off", language: "Language", theme: "Theme", skip: "Skip to content", cv: "CV", available: "Open to work", appearance: "Appearance", settings: "Settings" },
   themes: { violet: "Violet", red: "Red", orange: "Orange", amber: "Amber", green: "Green", teal: "Teal", blue: "Blue", pink: "Pink", ink: "Ink", campanha: "Campaign" },
   ask: { kicker: "A quick one", question: "What's your favourite colour?", hint: "You can change it any time from the dot in the menu.", thanks: "Good choice. Enjoy the portfolio, welcome!", skip: "Skip" },
   labels: { about: "About", services: "What I do", work: "Selected work", experience: "Experience", stack: "Stack", contact: "Contact", words: "Kind words", certs: "Certifications", education: "Education", orgs: "Where I've worked", toolbox: "The full toolbox" },

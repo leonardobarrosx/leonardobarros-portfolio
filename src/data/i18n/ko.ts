@@ -8,7 +8,7 @@ export const ko: Strings = {
     location: "주앙페소아, 브라질",
   },
   seo: { title: "Leonardo Barros — 소프트웨어 엔지니어 · 풀스택", description: "브라질 주앙페소아의 풀스택 소프트웨어 엔지니어. 프론트엔드는 React와 TypeScript, 백엔드는 Go, Python, Java. 화면부터 그 뒤의 서비스까지." },
-  nav: { work: "작업", about: "소개", experience: "경력", contact: "연락", menu: "메뉴", close: "닫기", motion: "애니메이션", on: "켬", off: "끔", language: "언어", theme: "테마", skip: "본문으로 건너뛰기", cv: "CV", available: "구직 중", appearance: "화면" },
+  nav: { work: "작업", about: "소개", experience: "경력", contact: "연락", menu: "메뉴", close: "닫기", motion: "애니메이션", on: "켬", off: "끔", language: "언어", theme: "테마", skip: "본문으로 건너뛰기", cv: "CV", available: "구직 중", appearance: "화면", settings: "설정" },
   themes: { violet: "보라", red: "빨강", orange: "주황", amber: "호박", green: "초록", teal: "청록", blue: "파랑", pink: "분홍", ink: "먹", campanha: "야전" },
   ask: { kicker: "짧은 질문 하나", question: "가장 좋아하는 색은 무엇인가요?", hint: "메뉴의 점에서 언제든지 바꿀 수 있어요.", thanks: "좋은 선택이에요. 이제 포트폴리오를 둘러보세요, 환영합니다!", skip: "건너뛰기" },
   labels: { about: "소개", services: "하는 일", work: "주요 작업", experience: "경력", stack: "기술 스택", contact: "연락", words: "추천사", certs: "자격증", education: "학력", orgs: "일했던 곳", toolbox: "전체 툴박스" },

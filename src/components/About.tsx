@@ -17,10 +17,9 @@ import { DistortImage } from "./DistortImage";
 import { InfantryMark } from "./InfantryMark";
 import { SaluteToast, useSalute } from "./Salute";
 import { BrazilFlag } from "./BrazilFlag";
-import { actionLabels } from "../data/actionLabels";
 
 export function About() {
-  const { t, lang } = usePrefs();
+  const { t } = usePrefs();
   const salute = useSalute();
   const root = useRef<HTMLElement>(null);
   useReveal(root);
@@ -48,8 +47,6 @@ export function About() {
               <span className="tag mono">LB — 026</span>
               <span className="jp vertical" aria-hidden="true">レオナルド</span>
             </div>
-            <details className="about__background">
-              <summary className="mono">{actionLabels[lang].background} <span aria-hidden="true">+</span></summary>
               <figcaption className={`army ${salute.crowned ? "is-saluted" : ""}`} {...salute.handlers}>
               <InfantryMark title={t.about.army.title} crowned={salute.crowned} />
               <div className="army__text mono">
@@ -61,11 +58,10 @@ export function About() {
                 </span>
               </div>
               </figcaption>
-            </details>
           </figure>
 
           <div className="about__main">
-            <h2 className="about__quote serif-i" data-split>{t.about.quote}</h2>
+            <p className="about__quote serif-i" data-split>{t.about.quote}</p>
             <div className="about__text">
               {t.about.paragraphs.map((p, i) => <p key={i} data-split>{p}</p>)}
             </div>

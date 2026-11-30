@@ -8,7 +8,7 @@ export const de: Strings = {
     location: "João Pessoa, Brasilien",
   },
   seo: { title: "Leonardo Barros — Software Engineer · Full Stack", description: "Full-Stack Software Engineer in João Pessoa, Brasilien. React und TypeScript im Frontend; Go, Python und Java im Backend. Von der Oberfläche bis zum Dienst dahinter." },
-  nav: { work: "Arbeiten", about: "Über mich", experience: "Erfahrung", contact: "Kontakt", menu: "Menü", close: "Schließen", motion: "Animationen", on: "an", off: "aus", language: "Sprache", theme: "Farbe", skip: "Zum Inhalt springen", cv: "CV", available: "Offen für Angebote", appearance: "Darstellung" },
+  nav: { work: "Arbeiten", about: "Über mich", experience: "Erfahrung", contact: "Kontakt", menu: "Menü", close: "Schließen", motion: "Animationen", on: "an", off: "aus", language: "Sprache", theme: "Farbe", skip: "Zum Inhalt springen", cv: "CV", available: "Offen für Angebote", appearance: "Darstellung", settings: "Einstellungen" },
   themes: { violet: "Violett", red: "Rot", orange: "Orange", amber: "Bernstein", green: "Grün", teal: "Türkis", blue: "Blau", pink: "Rosa", ink: "Tinte", campanha: "Feld" },
   ask: { kicker: "Eine kurze Frage", question: "Was ist deine Lieblingsfarbe?", hint: "Du kannst sie jederzeit über den Punkt im Menü ändern.", thanks: "Gute Wahl. Viel Spaß mit dem Portfolio, willkommen!", skip: "Überspringen" },
   labels: { about: "Über mich", services: "Was ich mache", work: "Ausgewählte Arbeiten", experience: "Erfahrung", stack: "Stack", contact: "Kontakt", words: "Stimmen", certs: "Zertifikate", education: "Ausbildung", orgs: "Wo ich gearbeitet habe", toolbox: "Der komplette Werkzeugkasten" },

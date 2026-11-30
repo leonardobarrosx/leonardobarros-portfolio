@@ -8,7 +8,7 @@ export const zh: Strings = {
     location: "若昂佩索阿，巴西",
   },
   seo: { title: "Leonardo Barros — 软件工程师 · 全栈", description: "巴西若昂佩索阿的全栈软件工程师。前端使用 React 与 TypeScript，后端使用 Go、Python 和 Java，从界面到背后的服务。" },
-  nav: { work: "作品", about: "关于", experience: "经历", contact: "联系", menu: "菜单", close: "关闭", motion: "动效", on: "开", off: "关", language: "语言", theme: "主题", skip: "跳到正文", cv: "CV", available: "正在求职", appearance: "外观" },
+  nav: { work: "作品", about: "关于", experience: "经历", contact: "联系", menu: "菜单", close: "关闭", motion: "动效", on: "开", off: "关", language: "语言", theme: "主题", skip: "跳到正文", cv: "CV", available: "正在求职", appearance: "外观", settings: "设置" },
   themes: { violet: "紫", red: "红", orange: "橙", amber: "琥珀", green: "绿", teal: "青", blue: "蓝", pink: "粉", ink: "墨", campanha: "战地" },
   ask: { kicker: "一个小问题", question: "你最喜欢哪种颜色？", hint: "随时可以通过菜单里的圆点更改。", thanks: "选得好。请随意浏览作品集，欢迎！", skip: "跳过" },
   labels: { about: "关于我", services: "我做什么", work: "精选作品", experience: "工作经历", stack: "技术栈", contact: "联系", words: "评价", certs: "证书", education: "教育", orgs: "我工作过的地方", toolbox: "完整工具箱" },

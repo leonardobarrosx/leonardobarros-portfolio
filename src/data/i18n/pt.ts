@@ -8,7 +8,7 @@ export const pt: Strings = {
     location: "João Pessoa, Brasil",
   },
   seo: { title: "Leonardo Barros — Engenheiro de Software · Full Stack", description: "Engenheiro de software full stack em João Pessoa. React e TypeScript no front-end; Go, Python e Java no back-end. Da interface ao serviço por trás dela." },
-  nav: { work: "Trabalhos", about: "Sobre", experience: "Experiência", contact: "Contato", menu: "Menu", close: "Fechar", motion: "Animações", on: "on", off: "off", language: "Idioma", theme: "Tema", skip: "Pular para o conteúdo", cv: "CV", available: "Aberto a propostas", appearance: "Aparência" },
+  nav: { work: "Trabalhos", about: "Sobre", experience: "Experiência", contact: "Contato", menu: "Menu", close: "Fechar", motion: "Animações", on: "on", off: "off", language: "Idioma", theme: "Tema", skip: "Pular para o conteúdo", cv: "CV", available: "Aberto a propostas", appearance: "Aparência", settings: "Ajustes" },
   themes: { violet: "Violeta", red: "Vermelho", orange: "Laranja", amber: "Âmbar", green: "Verde", teal: "Turquesa", blue: "Azul", pink: "Rosa", ink: "Tinta", campanha: "Campanha" },
   ask: { kicker: "Uma pergunta rápida", question: "Qual é a sua cor preferida?", hint: "Dá pra mudar depois na bolinha do menu.", thanks: "Boa escolha. Agora pode ver o portfólio, seja bem-vindo!", skip: "Pular" },
   labels: { about: "Sobre", services: "O que eu faço", work: "Trabalhos selecionados", experience: "Experiência", stack: "Stack", contact: "Contato", words: "Depoimentos", certs: "Certificações", education: "Formação", orgs: "Por onde passei", toolbox: "A caixa de ferramentas completa" },

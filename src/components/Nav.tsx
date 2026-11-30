@@ -4,6 +4,7 @@ import { motion, usePrefs } from "../state/prefs";
 import { shared } from "../data/content";
 import { actionLabels } from "../data/actionLabels";
 import { decode } from "../lib/decode";
+import { SettingsMenu } from "./SettingsMenu";
 import { LangMenu } from "./LangMenu";
 import { ThemeMenu } from "./ThemeMenu";
 import labMark from "../assets/brand/lab-mark.webp";
@@ -112,16 +113,7 @@ export function Nav({ ready }: { ready: boolean }) {
           <nav className="pill nav__links" aria-label="Sections">{links}</nav>
           <div className="nav__right">
             <span className="mono nav__clock">JPA {time}</span>
-            <LangMenu />
-            <ThemeMenu />
-            <div className="pill seg">
-              <button className="nav__scheme" onClick={toggleScheme} title={t.nav.appearance} aria-label={t.nav.appearance} aria-pressed={scheme === "dark"}>
-                <span aria-hidden="true">{scheme === "dark" ? "☾" : "☀"}</span>
-              </button>
-            </div>
-            <div className="pill seg">
-              <button onClick={toggleMotion} aria-pressed={motionOn} title={t.nav.motion}>{t.nav.motion}: {motionOn ? t.nav.on : t.nav.off}</button>
-            </div>
+            <SettingsMenu />
             <div className="pill seg nav__cv">
               <a href={cvHref} target="_blank" rel="noopener noreferrer" title={actions.viewCv}>{t.nav.cv} ↗</a>
             </div>
