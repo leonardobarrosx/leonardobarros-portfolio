@@ -122,9 +122,12 @@ const captions: Record<string, Record<string, Line>> = {
   },
   vault: {
     "01-inicio": ["Home: latest update, continue reading and shelf", "Início: última atualização, continuar lendo e estante", "Inicio: última actualización, seguir leyendo y estantería", "Start: neuestes Update, Weiterlesen und Regal", "ホーム：最新更新、続きを読む、本棚", "홈: 최신 업데이트, 이어 읽기, 책장", "首页：最新更新、继续阅读与书架"],
-    "02-catalogo": ["Catalogue of 4,317 series with filters", "Catálogo de 4.317 séries com filtros", "Catálogo de 4.317 series con filtros", "Katalog mit 4.317 Serien und Filtern", "4,317作品のカタログとフィルター", "4,317개 시리즈 카탈로그와 필터", "4,317 部作品的目录与筛选"],
-    "03-capitulos": ["Series page: picking chapters to archive", "Página da série: escolhendo capítulos para arquivar", "Página de la serie: eligiendo capítulos para archivar", "Serienseite: Kapitel zum Archivieren wählen", "作品ページ：保存する章を選ぶ", "시리즈 페이지: 보관할 회차 고르기", "作品页：选择要归档的章节"],
-    "04-download": ["Download history: 47 chapters, 7 GB on disk", "Histórico de downloads: 47 capítulos, 7 GB em disco", "Historial de descargas: 47 capítulos, 7 GB en disco", "Download-Verlauf: 47 Kapitel, 7 GB auf der Festplatte", "ダウンロード履歴：47章、ディスク上7 GB", "다운로드 기록: 47화, 디스크 7GB", "下载记录：47 章，占用 7 GB"],
+    "02-catalogo": ["Catalogue of 5,590 series with filters and genres", "Catálogo de 5.590 séries com filtros e gêneros", "Catálogo de 5.590 series con filtros y géneros", "Katalog mit 5.590 Serien, Filtern und Genres", "5,590作品のカタログ、フィルターとジャンル付き", "필터와 장르가 있는 5,590개 시리즈 카탈로그", "5,590 部作品的目录，带筛选和类型"],
+    "03-serie": ["Series page: synopsis, shelf, rating and chapter list", "Página da série: sinopse, estante, nota e lista de capítulos", "Página de la serie: sinopsis, estantería, nota y lista de capítulos", "Serienseite: Inhalt, Regal, Bewertung und Kapitelliste", "作品ページ：あらすじ、本棚、評価、話数一覧", "시리즈 페이지: 줄거리, 책장, 평점, 회차 목록", "作品页：简介、书架、评分与章节列表"],
+    "04-capitulos": ["Picking chapters to archive, with folder, format and options", "Escolhendo capítulos para arquivar, com pasta, formato e opções", "Eligiendo capítulos para archivar, con carpeta, formato y opciones", "Kapitel zum Archivieren wählen, mit Ordner, Format und Optionen", "保存する話を選択：フォルダ、形式、オプション", "보관할 회차 선택: 폴더, 형식, 옵션", "选择要归档的章节：文件夹、格式与选项"],
+    "05-leitor": ["The reader, page by page, with zoom and fit", "O leitor, página a página, com zoom e ajuste", "El lector, página a página, con zoom y ajuste", "Der Reader, Seite für Seite, mit Zoom und Einpassen", "リーダー：ページごとにズームとフィット", "리더: 페이지별 확대와 맞춤", "阅读器：逐页阅读，支持缩放与适配"],
+    "06-downloads": ["Download history: 47 chapters, 7 GB on disk", "Histórico de downloads: 47 capítulos, 7 GB em disco", "Historial de descargas: 47 capítulos, 7 GB en disco", "Download-Verlauf: 47 Kapitel, 7 GB auf der Festplatte", "ダウンロード履歴：47話、ディスク上7GB", "다운로드 기록: 47화, 디스크 7GB", "下载记录：47 章，磁盘占用 7 GB"],
+    "07-m-leitor": ["The reader on a phone", "O leitor no celular", "El lector en el móvil", "Der Reader auf dem Handy", "スマートフォンで読むリーダー", "휴대폰의 리더", "手机上的阅读器"],
   },
 };
 

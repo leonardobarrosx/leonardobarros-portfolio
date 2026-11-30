@@ -74,7 +74,7 @@ export const caseThemes: Record<string, CaseTheme> = {
     bg: "#0b0c10", fg: "#ece9ee", muted: "#958c98", accent: "#b5718f", accentText: "#d39ab4", onAccent: "#0b0c10", chrome: "#1a1920", card: "#16151c",
     stage: "#321e27", onStage: "#d39ab4", dark: "#040508", onDark: "#ece9ee", accentDark: "#d39ab4",
     palette: ["#080a0e", "#321e27", "#77566a", "#3f4159", "#d1d0d1"],
-    heroA: "01-inicio", heroB: "02-catalogo", stageShot: "02-catalogo",
+    heroA: "01-inicio", heroB: "07-m-leitor", stageShot: "03-serie",
   },
   itam: {
     bg: "#fafafb", fg: "#1f1f1f", muted: "#6b7280", accent: "#c9355a", onAccent: "#ffffff", chrome: "#ffffff", card: "#f3f5f7",
