@@ -40,10 +40,10 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         onDone();
       },
     });
-    tl.to(state, { n: 100, duration: 1.5, ease: "power2.inOut", onUpdate: () => setCount(Math.round(state.n)) })
-      .to(bar.current, { scaleX: 1, duration: 1.5, ease: "power2.inOut" }, 0)
+    tl.to(state, { n: 100, duration: 1.1, ease: "power2.inOut", onUpdate: () => setCount(Math.round(state.n)) })
+      .to(bar.current, { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, 0)
       .add(() => { window.clearInterval(glyphTimer); setGlyph(shared.nameJp); })
-      .to(root.current, { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, "+=0.2");
+      .to(root.current, { yPercent: -100, duration: 0.8, ease: "power4.inOut" }, "+=0.1");
 
     return () => { window.clearInterval(glyphTimer); tl.kill(); document.body.classList.remove("is-loading"); };
   }, [onDone, skip]);

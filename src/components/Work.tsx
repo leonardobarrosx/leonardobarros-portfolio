@@ -117,10 +117,6 @@ export function Work() {
     <section className="section editorial-work" id="work" ref={root}>
       <div className="wrap">
         <Label n="03" text={t.labels.work} jp="作品" />
-        <div className="editorial-work__heading">
-          <p className="editorial-work__intro serif-i">{t.labels.work}</p>
-          <span className="mono editorial-work__count">{String(t.works.length).padStart(2, "0")} / SELECTED PROJECTS</span>
-        </div>
         <div className="editorial-work__featured">
           {featured.map((w, i) => <Poster key={w.id} w={w} position={i + 1} featured onOpen={open} />)}
         </div>

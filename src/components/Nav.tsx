@@ -1,11 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap, ScrollTrigger, scrollToHash } from "../lib/gsap";
 import { motion, usePrefs } from "../state/prefs";
 import { shared } from "../data/content";
 import { actionLabels } from "../data/actionLabels";
 import { decode } from "../lib/decode";
+import { SettingsMenu } from "./SettingsMenu";
 import { LangMenu } from "./LangMenu";
 import { ThemeMenu } from "./ThemeMenu";
+import labMark from "../assets/brand/lab-mark.webp";
+
+/** The LAB monogram (Leonardo de Araujo Barros), drawn as a mask so it takes the theme accent. */
+const Logo = () => <span className="nav__logo" style={{ "--mark": `url(${labMark})` } as CSSProperties} aria-hidden="true" />;
 
 function localTime() {
   return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: shared.timezone }).format(new Date());
@@ -102,22 +107,13 @@ export function Nav({ ready }: { ready: boolean }) {
       <header className={`nav ${dark ? "nav--dark" : ""}`}>
         <div className="nav__bar wrap" ref={bar} style={{ opacity: 0 }}>
           <div className="nav__left">
-            <a className="nav__mark" href="#top" onClick={(e) => go(e, "top")} aria-label="Top"><i /><span>LB</span></a>
+            <a className="nav__mark" href="#top" onClick={(e) => go(e, "top")} aria-label="Leonardo Barros — Top"><Logo /></a>
             <span className="nav__status mono"><i aria-hidden="true" />{t.nav.available}</span>
           </div>
           <nav className="pill nav__links" aria-label="Sections">{links}</nav>
           <div className="nav__right">
             <span className="mono nav__clock">JPA {time}</span>
-            <LangMenu />
-            <ThemeMenu />
-            <div className="pill seg">
-              <button className="nav__scheme" onClick={toggleScheme} title={t.nav.appearance} aria-label={t.nav.appearance} aria-pressed={scheme === "dark"}>
-                <span aria-hidden="true">{scheme === "dark" ? "☾" : "☀"}</span>
-              </button>
-            </div>
-            <div className="pill seg">
-              <button onClick={toggleMotion} aria-pressed={motionOn} title={t.nav.motion}>{t.nav.motion}: {motionOn ? t.nav.on : t.nav.off}</button>
-            </div>
+            <SettingsMenu />
             <div className="pill seg nav__cv">
               <a href={cvHref} target="_blank" rel="noopener noreferrer" title={actions.viewCv}>{t.nav.cv} ↗</a>
             </div>
@@ -130,7 +126,7 @@ export function Nav({ ready }: { ready: boolean }) {
 
       <div className="menu" ref={menu} aria-hidden={!open}>
         <div className="menu__top">
-          <span className="nav__mark"><i /><span>LB</span></span>
+          <span className="nav__mark"><Logo /></span>
           <button className="pill seg" onClick={() => setOpen(false)}><span style={{ padding: "6px 10px" }}>{t.nav.close}</span></button>
         </div>
         <nav className="menu__links">

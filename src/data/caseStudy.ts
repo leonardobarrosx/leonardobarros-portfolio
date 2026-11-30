@@ -74,7 +74,15 @@ export const caseThemes: Record<string, CaseTheme> = {
     bg: "#0b0c10", fg: "#ece9ee", muted: "#958c98", accent: "#b5718f", accentText: "#d39ab4", onAccent: "#0b0c10", chrome: "#1a1920", card: "#16151c",
     stage: "#321e27", onStage: "#d39ab4", dark: "#040508", onDark: "#ece9ee", accentDark: "#d39ab4",
     palette: ["#080a0e", "#321e27", "#77566a", "#3f4159", "#d1d0d1"],
-    heroA: "01-inicio", heroB: "02-catalogo", stageShot: "02-catalogo",
+    heroA: "01-inicio", heroB: "07-m-leitor", stageShot: "03-serie",
+  },
+  itam: {
+    bg: "#fafafb", fg: "#1f1f1f", muted: "#6b7280", accent: "#c9355a", onAccent: "#ffffff", chrome: "#ffffff", card: "#f3f5f7",
+    stage: "#c9355a", onStage: "#ffffff", dark: "#131828", onDark: "#f1f5f9", accentDark: "#e0627f",
+    palette: ["#c9355a", "#31a0af", "#131828", "#f3f5f7", "#1f1f1f"],
+    fonts: [{ family: "Plus Jakarta Sans", weight: 700, role: "display" }, { family: "Plus Jakarta Sans", weight: 400, role: "ui" }],
+    load: "Plus+Jakarta+Sans:wght@400;700",
+    heroA: "02-visao-geral", heroB: "09-m-autodeclaracao", stageShot: "03-ativos",
   },
   codebarx: {
     bg: "#efefef", fg: "#1d1e24", muted: "#627986", accent: "#249ccc", onAccent: "#ffffff", chrome: "#ffffff", card: "#e2e4e7",
