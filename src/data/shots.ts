@@ -63,6 +63,7 @@ const preferred: Record<string, string> = {
   "meu-chamado": "01-landing",
   soluna: "01-vila",
   vault: "01-inicio",
+  itam: "02-visao-geral",
 };
 export function featureFor(id: string): string | undefined {
   const name = preferred[id];

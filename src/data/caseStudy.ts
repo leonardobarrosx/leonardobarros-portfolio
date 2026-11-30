@@ -76,6 +76,14 @@ export const caseThemes: Record<string, CaseTheme> = {
     palette: ["#080a0e", "#321e27", "#77566a", "#3f4159", "#d1d0d1"],
     heroA: "01-inicio", heroB: "02-catalogo", stageShot: "02-catalogo",
   },
+  itam: {
+    bg: "#fafafb", fg: "#1f1f1f", muted: "#6b7280", accent: "#c9355a", onAccent: "#ffffff", chrome: "#ffffff", card: "#f3f5f7",
+    stage: "#c9355a", onStage: "#ffffff", dark: "#131828", onDark: "#f1f5f9", accentDark: "#e0627f",
+    palette: ["#c9355a", "#31a0af", "#131828", "#f3f5f7", "#1f1f1f"],
+    fonts: [{ family: "Plus Jakarta Sans", weight: 700, role: "display" }, { family: "Plus Jakarta Sans", weight: 400, role: "ui" }],
+    load: "Plus+Jakarta+Sans:wght@400;700",
+    heroA: "02-visao-geral", heroB: "09-m-autodeclaracao", stageShot: "03-ativos",
+  },
   codebarx: {
     bg: "#efefef", fg: "#1d1e24", muted: "#627986", accent: "#249ccc", onAccent: "#ffffff", chrome: "#ffffff", card: "#e2e4e7",
     stage: "#1d1e24", onStage: "#249ccc", dark: "#1d1e24", onDark: "#efefef", accentDark: "#5cc4ee",
