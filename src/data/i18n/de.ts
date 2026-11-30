@@ -31,8 +31,6 @@ export const de: Strings = {
       { title: "Gemeinschaft", text: "Von Foren und Gilden bis zu den heutigen Squads: Ich arbeite am besten, wenn Wissen zirkuliert und der Erfolg gemeinsam ist." },
       { title: "Lernen", text: "Notizen veröffentlichen, Prototypen teilen und um Feedback bitten hält mich ehrlich und macht alle um mich herum schneller." },
     ],
-    offTitle: "Nach Feierabend",
-    off: "Skizzenbücher und Pixel Art, Gitarre und Keyboard, Calisthenics und Schwimmen, viel Science-Fiction und Fantasy, und Spiele: Valorant, Warframe, Final Fantasy, Stardew Valley.",
   },
   services: [
     { title: "Bauen", text: "Web (React, TypeScript, Vite + SWC), Back-ends in Go, Python und Java (Spring Boot, Apache Camel), REST-APIs und Integrationen zwischen Systemen." },

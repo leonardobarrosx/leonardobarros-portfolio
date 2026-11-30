@@ -265,8 +265,6 @@ html.has-cursor, html.has-cursor body, html.has-cursor * { cursor: none !importa
 .values li { display: grid; gap: 8px; align-content: start; }
 .values h4 { margin: 0; font-size: var(--t-h3); }
 .values p { color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; max-width: 30ch; }
-.about__off { margin-top: var(--s4); padding-top: var(--s2); border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--t-small); max-width: 70ch; }
-.about__off b { display: block; margin-bottom: 4px; }
 @media (max-width: 900px) {
   .about__figure { grid-column: 1 / -1; position: static; max-width: 420px; margin-bottom: var(--s2); }
   .about__main { grid-column: 1 / -1; }

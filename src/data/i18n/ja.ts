@@ -31,8 +31,6 @@ export const ja: Strings = {
       { title: "コミュニティ", text: "フォーラムやギルドから今のスクワッドまで、情報が循環し、勝利が皆のものであるときに最も力を発揮します。" },
       { title: "学び", text: "メモを公開し、プロトタイプを共有し、フィードバックを求めることが、私を誠実に保ち、周りの人を速くします。" },
     ],
-    offTitle: "仕事の外で",
-    off: "スケッチブックとピクセルアート、ギターとキーボード、自重トレーニングと水泳、たくさんのSFとファンタジー、そしてゲーム：Valorant、Warframe、Final Fantasy、Stardew Valley。",
   },
   services: [
     { title: "構築", text: "Web（React、TypeScript、Vite + SWC）、Go・Python・Java（Spring Boot、Apache Camel）のバックエンド、REST APIとシステム間連携。" },

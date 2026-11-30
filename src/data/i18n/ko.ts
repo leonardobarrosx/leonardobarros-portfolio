@@ -31,8 +31,6 @@ export const ko: Strings = {
       { title: "커뮤니티", text: "포럼과 길드에서 지금의 스쿼드까지, 정보가 흐르고 승리가 모두의 것일 때 가장 잘 일합니다." },
       { title: "배움", text: "노트를 공개하고, 프로토타입을 공유하고, 피드백을 구하는 일이 저를 정직하게 만들고 주변 모두를 빠르게 합니다." },
     ],
-    offTitle: "일 밖에서",
-    off: "스케치북과 픽셀 아트, 기타와 키보드, 맨몸 운동과 수영, 많은 SF와 판타지, 그리고 게임: Valorant, Warframe, Final Fantasy, Stardew Valley.",
   },
   services: [
     { title: "구축", text: "웹(React, TypeScript, Vite + SWC), Go·Python·Java(Spring Boot, Apache Camel) 백엔드, REST API와 시스템 간 연동." },

@@ -31,8 +31,6 @@ export const zh: Strings = {
       { title: "社区", text: "从论坛和公会到今天的小队，当信息流动、胜利属于大家时，我发挥得最好。" },
       { title: "学习", text: "公开笔记、分享原型、征求反馈，让我保持诚实，也让身边的人更快。" },
     ],
-    offTitle: "工作之外",
-    off: "速写本和像素画，吉他和键盘，自重训练和游泳，大量科幻和奇幻，还有游戏：Valorant、Warframe、Final Fantasy、Stardew Valley。",
   },
   services: [
     { title: "构建", text: "Web（React、TypeScript、Vite + SWC），Go、Python 与 Java（Spring Boot、Apache Camel）后端，REST API 与系统间集成。" },

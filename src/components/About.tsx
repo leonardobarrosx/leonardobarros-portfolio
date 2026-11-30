@@ -83,7 +83,6 @@ export function About() {
                   </li>
                 ))}
               </ul>
-              <p className="about__off" data-reveal><b className="mono">{t.about.offTitle}</b> {t.about.off}</p>
             </div>
           </div>
         </div>

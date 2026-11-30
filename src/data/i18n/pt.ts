@@ -31,8 +31,6 @@ export const pt: Strings = {
       { title: "Comunidade", text: "De fóruns e guildas às squads de hoje: rendo mais quando a informação circula e a vitória é coletiva." },
       { title: "Aprendizado", text: "Publicar notas, compartilhar protótipos e pedir feedback me mantém honesto e acelera quem está ao redor." },
     ],
-    offTitle: "Fora do expediente",
-    off: "Sketchbooks e pixel art, violão e teclado, calistenia e natação, muita ficção científica e fantasia, e games: Valorant, Warframe, Final Fantasy, Stardew Valley.",
   },
   services: [
     { title: "Construir", text: "Web (React, TypeScript, Vite + SWC), back-ends em Go, Python e Java (Spring Boot, Apache Camel), APIs REST e integrações entre sistemas." },

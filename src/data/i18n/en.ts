@@ -31,8 +31,6 @@ export const en: Strings = {
       { title: "Community", text: "From forums and guilds to today's squads: I do my best work when information circulates and the win is collective." },
       { title: "Learning", text: "Publishing notes, sharing prototypes and asking for feedback keeps me honest and speeds up everyone around me." },
     ],
-    offTitle: "Off the clock",
-    off: "Sketchbooks and pixel art, guitar and keyboard, calisthenics and swimming, a lot of sci-fi and fantasy, and games: Valorant, Warframe, Final Fantasy, Stardew Valley.",
   },
   services: [
     { title: "Build", text: "Web (React, TypeScript, Vite + SWC), back-ends in Go, Python and Java (Spring Boot, Apache Camel), REST APIs and integrations between systems." },
